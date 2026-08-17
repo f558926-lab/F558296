@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>福岡之旅 - Abbie彤住飯店</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #d97706;
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 85px;
+            /* 背景融合指定插圖背景 (使用半透明遮罩維持文字清晰) */
+            background-image: linear-gradient(rgba(248, 250, 252, 0.88), rgba(248, 250, 252, 0.88)), 
+                              url('https://i.postimg.cc/image.png'); /* 可自行更換圖片 URL */
+            background-repeat: repeat-y;
+            background-size: contain;
+            background-position: top center;
+            background-attachment: fixed;
+        }
+
+        header {
+            position: relative;
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)), 
+                        url('https://images.unsplash.com/photo-1534567153574-2b12153a87f0?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 30px 15px 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            margin-top: 6px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Weather Bar Link */
+        .weather-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            text-decoration: none;
+            color: #0369a1;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        /* Day Selector */
+        .day-nav {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 5px 0 12px 0;
+            margin-bottom: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .day-btn {
+            flex: 0 0 auto;
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .day-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(30, 64, 175, 0.3);
+        }
+
+        /* Collapsible Section Header */
+        .collapse-header {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .collapse-header i.fa-chevron-down {
+            transition: transform 0.3s ease;
+        }
+
+        .collapse-header.active i.fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .collapse-body {
+            display: none;
+            padding-bottom: 10px;
+        }
+
+        /* Card Elements */
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .badge {
+            background: #eff6ff;
+            color: var(--primary-color);
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .price-tag {
+            background: #fef3c7;
+            color: #d97706;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 18px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 6px;
+            bottom: 6px;
+            width: 2px;
+            background: #cbd5e1;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -18px;
+            top: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            box-shadow: 0 0 0 3px white;
+        }
+
+        .time {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .item-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 2px 0;
+        }
+
+        .item-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .btn-map, .btn-info, .btn-ticket, .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-map { background: #2563eb; color: white !important; }
+        .btn-info { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .btn-ticket { background: #d97706; color: white !important; }
+        .btn-link { background: #10b981; color: white !important; }
+
+        /* Inline Collapsible Info Box */
+        .inline-collapse {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        /* Progress Bar */
+        .progress-box {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: var(--accent-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Checkbox Styling */
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .check-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Currency Converter & Tools */
+        .tool-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .calc-input-group {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .calc-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 65px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 9999;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            gap: 3px;
+            cursor: pointer;
+            width: 20%;
+            height: 100%;
+            background: none;
+            border: none;
+            font-weight: 500;
+        }
+
+        .nav-btn.active {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>🦁 福岡之旅</h1>
+        <p>Abbie彤住飯店</p>
+    </header>
+
+    <div class="container">
+
+        <!-- TAB 1: 行程 -->
+        <div id="tab-itinerary" class="tab-content active">
+
+            <!-- 天氣縮圖連結 (跳轉系統天氣) -->
+            <a href="https://weather.com/weather/today/l/Fukuoka+Japan" target="_blank" class="weather-bar">
+                <span><i class="fa-solid fa-cloud-sun-rain"></i> 查看最新 iPhone 即時天氣 (福岡 / 別府)</span>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+
+            <!-- Day Selector Buttons -->
+            <div class="day-nav">
+                <button class="day-btn active" onclick="showDay(1)">D1 (9/4)</button>
+                <button class="day-btn" onclick="showDay(2)">D2 (9/5)</button>
+                <button class="day-btn" onclick="showDay(3)">D3 (9/6)</button>
+                <button class="day-btn" onclick="showDay(4)">D4 (9/7)</button>
+                <button class="day-btn" onclick="showDay(5)">D5 (9/8)</button>
+                <button class="day-btn" onclick="showDay(6)">D6 (9/9)</button>
+                <button class="day-btn" onclick="showDay(7)">D7 (9/10)</button>
+                <button class="day-btn" onclick="showDay(8)">D8 (9/11)</button>
+            </div>
+
+            <!-- Day 1 -->
+            <div id="day-1" class="day-schedule">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 1：抵達福岡 ➔ 直奔豪斯登堡</span>
+                        <span class="badge">抵達 / 自駕</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">14:40 - 18:05</div>
+                            <div class="item-title">✈️ 中華航空 CI0128 抵達福岡</div>
+                            <div class="item-desc">桃園 T2 出發，抵達福岡國際航廈辦理入境。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">18:45 - 19:30</div>
+                            <div class="item-title">🚗 博多站前取車出發</div>
+                            <div class="item-desc">完成取車手續，設定導航直奔長崎豪斯登堡。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">21:00</div>
+                            <div class="item-title">🏨 入住 JR 豪斯登堡大飯店</div>
+                            <div class="item-desc">入住飯店休息，準備明日樂園之旅。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Hotel+Okura+JR+Huis+Ten+Bosch" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-hotel-d1')"><i class="fa-solid fa-circle-info"></i> 飯店介紹</button>
+                            </div>
+                            <div id="sub-hotel-d1" class="inline-collapse">
+                                <b>JR 豪斯登堡大飯店：</b> 位於樂園入口旁，擁有天然溫泉與專屬入場通道，方便家庭入住。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 2 -->
+            <div id="day-2" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 2：豪斯登堡全日遊 ➔ 鳥栖 Outlet</span>
+                        <span class="badge">自駕 / 樂園</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">08:00 - 09:00</div>
+                            <div class="item-title">🏨 前日飯店：Hotel Okura JR Huis Ten Bosch</div>
+                            <div class="item-desc">退房辦理，行李寄放或放車上。</div>
+                        </div>
+                        <div class="timeline-item" style="background:#fff7ed; padding:10px; border-radius:8px; border-left:4px solid #f97316;">
+                            <div class="time" style="color:#c2410c;">⚠️ 租車與自駕注意事項</div>
+                            <div class="item-desc" style="color:#9a3412;">
+                                1. 隨身攜帶：<b>台灣駕照正本 + 日本駕照譯本 + 護照</b>。<br>
+                                2. 確認 ETC 卡已插入且高架道路通行暢通。<br>
+                                3. 兒童未滿 6 歲必須全程使用安全座椅。<br>
+                                4. 上路前繞車檢查車傷並拍照錄影留存。
+                            </div>
+                        </div>
+                        <div class="timeline-item" style="margin-top:15px;">
+                            <div class="time">09:00 - 16:00</div>
+                            <div class="item-title">🏰 豪斯登堡園區遊玩</div>
+                            <div class="item-desc">欣賞荷蘭風車村與運河風光。<b>【燈光秀時間】</b> 18:30 起點燈。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Huis+Ten+Bosch" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-htb-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-htb-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-htb-info" class="inline-collapse">
+                                <b>豪斯登堡介紹：</b> 日本面積最大的主題樂園，重現 17 世紀荷蘭街景，四季皆有不同花卉展覽與夜間光之王國秀。
+                            </div>
+                            <div id="sub-htb-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 1日通票約 ¥7,400 / 成人。建議預先於 Klook/KKday 購買電子票掃碼入場。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">17:00 - 20:00</div>
+                            <div class="item-title">🛍️ 鳥栖 Premium Outlets</div>
+                            <div class="item-desc">美式購物中心，採購國際與日本品牌。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Tosu+Premium+Outlets" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 3 -->
+            <div id="day-3" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 3：由布院漫步 ➔ 別府溫泉</span>
+                        <span class="badge">溫泉放鬆</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">09:00 - 09:30</div>
+                            <div class="item-title">🏨 前日飯店：Hotel Okura 出發</div>
+                            <div class="item-desc">駕車前往由布院。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">11:00 - 15:30</div>
+                            <div class="item-title">♨️ 湯之坪街道 & 金鱗湖</div>
+                            <div class="item-desc">漫步品嚐 B-speak 生乳捲、鞠智銅鑼燒與金賞可樂餅。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Kinrin+Lake" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-yufu-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                            </div>
+                            <div id="sub-yufu-info" class="inline-collapse">
+                                <b>金鱗湖介紹：</b> 由布院最具代表性的湖泊，因湖底湧出溫泉與清水，清晨常出現夢幻晨霧景象。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">16:30</div>
+                            <div class="item-title">🏨 AMANEK BEPPU YULA-re Check-in</div>
+                            <div class="item-desc">享受頂樓無邊際足湯與溫泉。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=AMANEK+BEPPU+YULA-re" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 4 (Updated Order) -->
+            <div id="day-4" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 4：三麗鷗樂園 ➔ 海之卵水族館</span>
+                        <span class="badge">親子同樂</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">09:00 - 09:30</div>
+                            <div class="item-title">🏨 前日飯店：AMANEK BEPPU YULA-re 出發</div>
+                            <div class="item-desc">準備前往三麗鷗 Harmonyland。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">10:00 - 13:30</div>
+                            <div class="item-title">🎀 上午：三麗鷗 Harmonyland</div>
+                            <div class="item-desc">Hello Kitty 戶外主題樂園，欣賞可愛遊行與遊樂設施。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Harmonyland+Oita" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-sanrio-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-sanrio-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-sanrio-info" class="inline-collapse">
+                                <b>三麗鷗樂園介紹：</b> 擁有眾多 Hello Kitty、美樂蒂大型設施與現場歌舞劇表演，適合親子同遊。
+                            </div>
+                            <div id="sub-sanrio-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 門票約 ¥3,600 / 人 (4歲以上同價)。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">14:00 - 17:30</div>
+                            <div class="item-title">🐬 下午：大分海之卵水族館</div>
+                            <div class="item-desc"><b>【表演時間】</b> 海象表演：15:00｜海豚表演：16:00。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Umitamago+Aquarium" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-umi-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-umi-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-umi-info" class="inline-collapse">
+                                <b>海之卵水族館：</b> 臨海優美水族館，以開放式觸摸池與搞笑海象表演聞名。
+                            </div>
+                            <div id="sub-umi-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 成人 ¥2,600 / 兒童 (中小學生) ¥1,300 / 幼兒 (4歲以上) ¥900。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">18:00</div>
+                            <div class="item-title">🏨 MURE Beppu Check-in</div>
+                            <div class="item-desc">入住質感石造日式溫泉旅宿。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=MURE+Beppu" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 5 -->
+            <div id="day-5" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 5：動物園 ➔ 海地獄 ➔ 別府塔</span>
+                        <span class="badge">早起重點日</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">07:00</div>
+                            <div class="item-title">🏨 前日飯店：MURE Beppu 出發</div>
+                            <div class="item-desc"><b>提早於 07:00 出發</b> 前往九州自然動物園排隊搶叢林巴士票！</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">08:00 - 12:30</div>
+                            <div class="item-title">🦁 九州自然動物園 (African Safari)</div>
+                            <div class="item-desc">搭乘叢林巴士親手餵食獅子與大象。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=African+Safari+Oita" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-safari-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-safari-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-safari-info" class="inline-collapse">
+                                <b>動物園介紹：</b> 全日本最大野生動物園之一，乘座特殊網格造型叢林巴士近距離餵食猛獸。
+                            </div>
+                            <div id="sub-safari-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 入園門票 ¥2,600 + 叢林巴士票 ¥1,500 / 成人。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">13:00 - 15:00</div>
+                            <div class="item-title">♨️ 別府海地獄</div>
+                            <div class="item-desc">參觀夢幻蔚藍海洋溫泉池，享用地獄蒸布丁。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Umi+Jigoku" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-sea-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-sea-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 單館入場門票 ¥500 / 成人。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">15:30 - 17:00</div>
+                            <div class="item-title">🗼 別府塔 (Beppu Tower)</div>
+                            <div class="item-desc">登上高空展望台，俯瞰別府灣海景。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Beppu+Tower" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-tower-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-tower-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 展望台門票 ¥800 / 成人。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">17:30</div>
+                            <div class="item-title">🏨 REX Hotel Beppu Check-in</div>
+                            <div class="item-desc">返回海景飯店休息與泡湯。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=REX+Hotel+Beppu" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 6 -->
+            <div id="day-6" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 6：太宰府 ➔ LaLaport ➔ 還車</span>
+                        <span class="badge">自駕 ➔ 返博多</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">09:00 - 09:30</div>
+                            <div class="item-title">🏨 前日飯店：REX Hotel 出發</div>
+                            <div class="item-desc">退房返程向福岡出發。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">11:00 - 13:30</div>
+                            <div class="item-title">⛩️ 太宰府天滿宮</div>
+                            <div class="item-desc">參觀學問之神天滿宮、特色星巴克與現烤梅枝餅。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Dazaifu+Tenmangu" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">14:00 - 17:00</div>
+                            <div class="item-title">🤖 LaLaport 福岡 (實物大鋼彈)</div>
+                            <div class="item-desc">與 1:1 鋼彈立像合照，館內親子購物。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=LaLaport+Fukuoka" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">17:30 - 18:30</div>
+                            <div class="item-title">🏨 Hotel Tousumi Check-in & 博多還車</div>
+                            <div class="item-desc">入住 Hotel Tousumi，並於博多站歸還租車。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Hotel+Tousumi+Fukuoka" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 7 (Updated Order) -->
+            <div id="day-7" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 7：麵包超人博物館 ➔ 天神商圈</span>
+                        <span class="badge">地鐵購物</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">09:30</div>
+                            <div class="item-title">🏨 前日飯店：Hotel Tousumi Fukuoka</div>
+                            <div class="item-desc">飯店出發搭乘地鐵。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">10:00 - 13:00</div>
+                            <div class="item-title">🍞 上午：福岡麵包超人兒童博物館</div>
+                            <div class="item-desc">室內玻璃頂棚主題樂園，現場表演與造型麵包。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Anpanman+Children's+Museum+Fukuoka" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-anpan-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                                <button class="btn-ticket" onclick="toggleSubInfo('sub-anpan-ticket')"><i class="fa-solid fa-ticket"></i> 購票資訊</button>
+                            </div>
+                            <div id="sub-anpan-info" class="inline-collapse">
+                                <b>麵包超人博物館：</b> 位於博多利物浦大樓 5-6 樓，完全室內不受雨天影響，提供互動遊戲區與角色見面會。
+                            </div>
+                            <div id="sub-anpan-ticket" class="inline-collapse">
+                                <b>購票資訊：</b> 門票約 ¥2,000 - ¥2,200 / 人 (1歲以上同價)。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">13:30 - 20:30</div>
+                            <div class="item-title">🛍️ 下午與晚上：天神地下街 & 百貨商圈</div>
+                            <div class="item-desc">大買天神 mina、唐吉訶德天神西通店、PARCO 與岩田屋百貨。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Tenjin+Chikagai" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 8 (Updated Order) -->
+            <div id="day-8" class="day-schedule" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Day 8：博多運河城 ➔ 福岡機場 ➔ 返台</span>
+                        <span class="badge">晚班機 (19:10)</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">10:00</div>
+                            <div class="item-title">🏨 前日飯店：Hotel Tousumi 退房寄行李</div>
+                            <div class="item-desc">辦理退房寄放行李。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">10:30 - 15:30</div>
+                            <div class="item-title">🛍️ 博多運河城 (Canal City)</div>
+                            <div class="item-desc">欣賞 3D 噴泉水舞秀，5 樓拉麵競技場享用午餐與最後補貨。</div>
+                            <div class="action-btns">
+                                <a href="https://maps.google.com/?q=Canal+City+Hakata" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 導航</a>
+                                <button class="btn-info" onclick="toggleSubInfo('sub-canal-info')"><i class="fa-solid fa-circle-info"></i> 景點介紹</button>
+                            </div>
+                            <div id="sub-canal-info" class="inline-collapse">
+                                <b>博多運河城：</b> 大型複合式購物中心，整點有精彩音樂水舞表演，設有寶可夢中心與各大日系品牌。
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">16:30</div>
+                            <div class="item-title">🚕 回飯店取行李，搭車前往機場</div>
+                            <div class="item-desc">直達福岡機場國際線航廈 (I 航站)。</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">19:10 - 20:35</div>
+                            <div class="item-title">✈️ CI0129 班機返台</div>
+                            <div class="item-desc">福岡 I 航站登機 ➔ 抵達桃園第二航站。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: 清單 (大表頭可收折 + 新增衣服項目) -->
+        <div id="tab-checklist" class="tab-content">
+
+            <!-- Progress Bar Card -->
+            <div class="progress-box">
+                <div class="progress-text">
+                    <span>打包準備總進度</span>
+                    <span id="progress-status">0 / 0 (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- 可收折大類：證件與重要文件 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>📄 證件 & 重要文件</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>護照正本 (確認效期 6 個月以上)</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>台灣駕照正本 + 日本駕照譯本</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>日圓現金 & 雙幣信用卡</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>Visit Japan Web 入境 QR Code 截圖</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>租車預約確認單 & 保險單</span></div>
+                </div>
+            </div>
+
+            <!-- 可收折大類：衣服與個人用品 (包含新增加項目) -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🧳 衣服 & 個人用品 (包含兒童必備)</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>換洗衣物 & 保暖薄外套</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>濕紙巾</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>圍兜</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>梳子</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>浴巾</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>乾溼巾</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>尿布墊</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>艾草包</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>平安符</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>兒童輕便推車 & 水壺</span></div>
+                </div>
+            </div>
+
+            <!-- 可收折大類：3C & 網路 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🔌 3C & 網絡周邊</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>日本網卡 / eSIM 設定開通</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>行動電源 & 充電線材</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>車用手機支架 & 車充</span></div>
+                </div>
+            </div>
+
+            <!-- 可收折大類：藥品與護理 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>💊 藥品 & 個人護理</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>兒童常備藥 (退燒、止瀉、感冒)</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>防蚊液 & 蚊蟲叮咬膏</span></div>
+                    <div class="check-item"><input type="checkbox" onchange="updateProgress()"> <span>暈車藥 (山路備用)</span></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 3: 漏財 (新增天神 mina/唐吉訶德西通/PARCO) -->
+        <div id="tab-rainy" class="tab-content">
+
+            <!-- 天神區 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🛍️ 天神區 (百貨 / 唐吉訶德 / 藥妝)</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="item-title">天神 mina 百貨 (mina TENJIN)</div>
+                    <div class="item-desc">九州最大 UNIQLO 與 GU 旗艦店，血拼必去！</div>
+                    <a href="https://maps.google.com/?q=mina+TENJIN" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+                <div class="card">
+                    <div class="item-title">唐吉訶德 (天神西通店)</div>
+                    <div class="item-desc">市中心熱鬧地段，藥妝零食補貨超便利。</div>
+                    <a href="https://maps.google.com/?q=Don+Quijote+Tenjin+Nishidori" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+                <div class="card">
+                    <div class="item-title">PARCO 百貨 (天神店)</div>
+                    <div class="item-desc">潮流服飾、動漫周邊 (吉卜力/三麗鷗) 與極味屋漢堡排所在地。</div>
+                    <a href="https://maps.google.com/?q=Fukuoka+PARCO" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+                <div class="card">
+                    <div class="item-title">天神地下街</div>
+                    <div class="item-desc">歐風建築地下街，遮陽避雨購物首選。</div>
+                    <a href="https://maps.google.com/?q=Tenjin+Chikagai" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+            </div>
+
+            <!-- 博多區 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🛍️ 博多區 (博多站 / 運河城)</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="item-title">JR 博多城 (AMU PLAZA)</div>
+                    <div class="item-desc">博多車站共構，集結手創館與寶可夢中心。</div>
+                    <a href="https://maps.google.com/?q=JR+Hakata+City" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+                <div class="card">
+                    <div class="item-title">Bic Camera (博多站店)</div>
+                    <div class="item-desc">日本最新家電、美容儀器與玩具。</div>
+                    <a href="https://maps.google.com/?q=Bic+Camera+Hakata" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+            </div>
+
+            <!-- 別府區 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🛍️ 別府區 (商場 / 藥妝)</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="item-title">Youme Town 別府</div>
+                    <div class="item-desc">別府大型海景購物中心，設有大型超市。</div>
+                    <a href="https://maps.google.com/?q=Youme+Town+Beppu" target="_blank" class="btn-map"><i class="fa-solid fa-location-dot"></i> 地圖</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 4: 美食 (新增鞠智銅鑼燒/mana) -->
+        <div id="tab-food" class="tab-content">
+
+            <!-- 由布院美食 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🍡 由布院小吃 & 名店</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card"><div class="item-title">1. 鞠智 (cucuchi) 銅鑼燒</div><div class="item-desc">網路極推！現做文青質感手工銅鑼燒。</div><a href="https://maps.google.com/?q=cucuchi+Yufuin" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">2. mana (由布院輕食甜點)</div><div class="item-desc">隱藏版風格小店，精緻糕點與咖啡。</div><a href="https://maps.google.com/?q=Yufuin+mana" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">3. B-speak 生乳捲</div><div class="item-desc">鎮店之寶！入口即化蛋糕捲。</div><a href="https://maps.google.com/?q=B-speak+Yufuin" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">4. 金賞可樂餅</div><div class="item-desc">現炸酥脆，牛肉香氣四溢。</div><a href="https://maps.google.com/?q=Kinsho+Korokke" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">5. 由布院釜飯 心 (Shin)</div><div class="item-desc">經典豐後牛三吃土鍋釜飯。</div><a href="https://maps.google.com/?q=Shin+Yufuin" target="_blank" class="btn-map">地圖</a></div>
+            </div>
+
+            <!-- 博多 & 天神 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🍜 博多 & 天神區美食</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card"><div class="item-title">6. Full Full 明太子麵包</div><div class="item-desc">爆漿明太子法式麵包。</div><a href="https://maps.google.com/?q=Full+Full+Canal+City" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">7. 一雙拉麵 (博多本店)</div><div class="item-desc">豚骨泡沫系經典代表。</div><a href="https://maps.google.com/?q=Hakata+Issou" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">8. 極味屋 (Kiwamiya) 漢堡排</div><div class="item-desc">鐵板自行煎烤黑毛和牛漢堡排。</div><a href="https://maps.google.com/?q=Kiwamiya+Hakata" target="_blank" class="btn-map">地圖</a></div>
+                <div class="card"><div class="item-title">9. 燒肉 NIKUICHI (博多店)</div><div class="item-desc">超高 CP 值優質和牛燒肉。</div><a href="https://maps.google.com/?q=NIKUICHI+Hakata" target="_blank" class="btn-map">地圖</a></div>
+            </div>
+
+        </div>
+
+        <!-- TAB 5: 查詢 (合併航班/住宿/路線圖/急難救助) -->
+        <div id="tab-search" class="tab-content">
+            
+            <!-- 可收折：來回航班資訊 (最新時間) -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>✈️ 來回航班資訊 (中華航空)</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time">去程 9/4 (三)</div>
+                            <div class="item-title">中華航空 CI0128</div>
+                            <div class="item-desc">14:40 桃園 (T2 航站) ➔ 18:05 福岡機場</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">回程 9/11 (三)</div>
+                            <div class="item-title">中華航空 CI0129</div>
+                            <div class="item-desc">19:10 福岡 (I 國際航站) ➔ 20:35 桃園 (T2 航站)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 可收折：飯店住宿總覽 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🏨 飯店住宿總覽 (全程 7 晚)</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <ul style="list-style:none; font-size:0.85rem; line-height:1.8;">
+                        <li><b>D1 (9/4):</b> JR 豪斯登堡大飯店 <a href="https://maps.google.com/?q=Hotel+Okura+JR+Huis+Ten+Bosch" target="_blank">[地圖]</a></li>
+                        <li><b>D2 (9/5):</b> JR 豪斯登堡大飯店 <a href="https://maps.google.com/?q=Hotel+Okura+JR+Huis+Ten+Bosch" target="_blank">[地圖]</a></li>
+                        <li><b>D3 (9/6):</b> AMANEK BEPPU YULA-re <a href="https://maps.google.com/?q=AMANEK+BEPPU+YULA-re" target="_blank">[地圖]</a></li>
+                        <li><b>D4 (9/7):</b> MURE Beppu <a href="https://maps.google.com/?q=MURE+Beppu" target="_blank">[地圖]</a></li>
+                        <li><b>D5 (9/8):</b> REX Hotel Beppu <a href="https://maps.google.com/?q=REX+Hotel+Beppu" target="_blank">[地圖]</a></li>
+                        <li><b>D6-D7 (9/9-10):</b> Hotel Tousumi Fukuoka <a href="https://maps.google.com/?q=Hotel+Tousumi+Fukuoka" target="_blank">[地圖]</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 可收折：整體路線圖 -->
+            <div class="collapse-header" onclick="toggleCollapse(this)">
+                <span>🗺️ 九州自駕與旅遊整體路線圖</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="collapse-body">
+                <div class="card">
+                    <div style="font-size:0.85rem; line-height:1.6; color:var(--text-color);">
+                        <b>🚗 總行程路線簡圖：</b><br>
+                        福岡機場 ➔ 長崎豪斯登堡 ➔ 鳥栖 Outlet ➔ 由布院 ➔ 別府溫泉 (動物園/水族館) ➔ 太宰府 ➔ 福岡市區 (天神/博多) ➔ 福岡機場
+                    </div>
+                    <a href="https://www.google.com/maps/dir/Fukuoka+Airport/Huis+Ten+Bosch/Yufuin/Beppu/Dazaifu/Tenjin" target="_blank" class="btn-map" style="display:inline-block; margin-top:10px; padding:8px 12px;"><i class="fa-solid fa-map-location-dot"></i> 開啟 Google Maps 完整路線</a>
+                </div>
+            </div>
+
+            <!-- 工具：即時日幣匯率換算 -->
+            <div class="tool-card">
+                <div class="card-title">💴 即時日幣匯率換算</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top:4px;">(預設參考匯率 0.215)</div>
+                <div class="calc-input-group">
+                    <input type="number" id="jpyInput" placeholder="日圓 (JPY)" oninput="convertCurrency()">
+                    <span style="align-self:center;">=</span>
+                    <input type="number" id="twdInput" placeholder="台幣 (TWD)" readonly>
+                </div>
+            </div>
+
+            <!-- 實用連結 -->
+            <div class="tool-card">
+                <div class="card-title">🌐 隨身工具與翻譯</div>
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+                    <a href="https://translate.google.com/?sl=zh-TW&tl=ja" target="_blank" class="btn-info" style="justify-content:center; padding:10px;"><i class="fa-solid fa-language"></i> Google 隨身日文翻譯</a>
+                </div>
+            </div>
+
+            <!-- 退稅注意事項 -->
+            <div class="tool-card">
+                <div class="card-title">🛍️ 日本免稅 (Tax Free) 注意事項</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top:8px;">
+                    • <b>免稅門檻：</b> 單日同一店家消費滿 5,000 日圓 (未稅) 以上即可免稅。<br>
+                    • <b>必備文件：</b> 結帳時需出示<b>護照正本</b>（或 Visit Japan Web 免稅 QR Code）。<br>
+                    • <b>消耗品密封：</b> 藥妝、食品等消耗品離境前不可拆封使用。
+                </div>
+            </div>
+
+            <!-- 緊急聯絡資訊 (含國泰海外急難救助) -->
+            <div class="tool-card" style="border-left: 4px solid var(--accent-red);">
+                <div class="card-title" style="color: var(--accent-red);">🚨 日本緊急聯絡 & 旅平險救助</div>
+                <div style="font-size: 0.85rem; color: var(--text-color); line-height: 1.6; margin-top:8px;">
+                    • <b>日本警察局：</b> 撥打 110<br>
+                    • <b>日本救護車/消防：</b> 撥打 119<br>
+                    • <b>台北駐福岡經濟文化辦事處：</b><br>
+                    &nbsp;&nbsp;電話：+81-92-734-2810（緊急救助專線）<br>
+                    • <b>國泰產險海外急難救助專線：</b><br>
+                    &nbsp;&nbsp;國際電話：+886-2-2326-1099
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('itinerary', this)">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>行程</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('checklist', this)">
+            <i class="fa-solid fa-list-check"></i>
+            <span>清單</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('rainy', this)">
+            <i class="fa-solid fa-wallet"></i>
+            <span>漏財</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('food', this)">
+            <i class="fa-solid fa-utensils"></i>
+            <span>美食</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('search', this)">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>查詢</span>
+        </button>
+    </nav>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName, btnEl) {
+            var tabs = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+            
+            var navBtns = document.querySelectorAll('.nav-btn');
+            for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
+
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btnEl.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Day switching
+        function showDay(dayNum) {
+            var days = document.querySelectorAll('.day-schedule');
+            for (var i = 0; i < days.length; i++) days[i].style.display = 'none';
+
+            var dayBtns = document.querySelectorAll('.day-btn');
+            for (var j = 0; j < dayBtns.length; j++) dayBtns[j].classList.remove('active');
+
+            document.getElementById('day-' + dayNum).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        // Accordion logic for global headers
+        function toggleCollapse(headerEl) {
+            headerEl.classList.toggle('active');
+            var body = headerEl.nextElementSibling;
+            if (body.style.display === "block") {
+                body.style.display = "none";
+            } else {
+                body.style.display = "block";
+            }
+        }
+
+        // Toggle sub-info inline cards under items
+        function toggleSubInfo(id) {
+            var el = document.getElementById(id);
+            if (el.style.display === "block") {
+                el.style.display = "none";
+            } else {
+                el.style.display = "block";
+            }
+        }
+
+        // Checklist Progress Calculation
+        function updateProgress() {
+            var checkboxes = document.querySelectorAll('#tab-checklist input[type="checkbox"]');
+            var total = checkboxes.length;
+            var checkedCount = 0;
+
+            checkboxes.forEach(function(cb) {
+                if (cb.checked) {
+                    checkedCount++;
+                    cb.parentElement.classList.add('completed');
+                } else {
+                    cb.parentElement.classList.remove('completed');
+                }
+            });
+
+            var percentage = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-status').innerText = checkedCount + ' / ' + total + ' (' + percentage + '%)';
+        }
+
+        // Currency Converter
+        function convertCurrency() {
+            var jpy = document.getElementById('jpyInput').value;
+            var rate = 0.215;
+            if (jpy) {
+                document.getElementById('twdInput').value = Math.round(jpy * rate);
+            } else {
+                document.getElementById('twdInput').value = '';
+            }
+        }
+
+        // Initialize progress bar
+        window.onload = function() {
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
